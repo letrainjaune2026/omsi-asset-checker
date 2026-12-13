@@ -556,12 +556,20 @@ class MainWindow(QMainWindow):
         menu.exec(self.cursor().pos())
 
     def _do_export(self, kind: str, only_missing: bool) -> None:
-        """Demande un chemin à l'utilisateur puis écrit l'export choisi."""
-        base = os.path.splitext(self.result.global_cfg_path)[0]
+        """Demande un chemin à l'utilisateur puis écrit l'export choisi.
+
+        Le dossier par défaut est « Documents » : le dossier de la map est
+        souvent sous Program Files et Windows y interdit l'écriture."""
+        from PySide6.QtWidgets import QFileDialog, QMessageBox
+        from PySide6.QtCore import QStandardPaths
+        docs = QStandardPaths.writableLocation(QStandardPaths.DocumentsLocation)
+        name = (self.result.map_name or "map").strip() or "map"
+        safe_name = "".join(c for c in name if c not in '\\/:*?"<>|').strip() or "map"
         suffix = "_manquants" if only_missing else "_assets"
         ext = {"txt": ".txt", "csv": ".csv", "xlsx": ".xlsx", "report": "_rapport.txt"}[kind]
+        default = os.path.join(docs, safe_name + suffix + ext)
         path, _fl = QFileDialog.getSaveFileName(
-            self, "Exporter les résultats", base + suffix + ext,
+            self, "Exporter les résultats", default,
             "Fichier texte (*.txt);;Fichier CSV (*.csv);;Classeur Excel (*.xlsx)")
         if not path:
             return
@@ -571,7 +579,14 @@ class MainWindow(QMainWindow):
             path += ".xlsx"
         elif kind in ("txt", "report") and not path.lower().endswith(".txt"):
             path += ".txt"
-        written = self._export(kind, path, only_missing)
+        try:
+            written = self._export(kind, path, only_missing)
+        except (OSError, ValueError) as exc:
+            QMessageBox.critical(
+                self, APP_NAME,
+                "L'export a échoué (dossier protégé ? essayez Documents) :\n"
+                + str(exc))
+            return
         QMessageBox.information(self, APP_NAME, "Export écrit :\n" + written)
 
     # ------------------------------------------------------------------
