@@ -1,0 +1,15 @@
+
+[friendlyname]
+Bus de test
+
+[model]
+model\bus.cfg
+
+[script]
+script\bus.osc
+
+[sound]
+sound\sound.cfg
+
+[number]
+1

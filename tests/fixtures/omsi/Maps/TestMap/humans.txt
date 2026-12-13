@@ -1,0 +1,2 @@
+Personnes de la map
+Humans\adult\man.hum
