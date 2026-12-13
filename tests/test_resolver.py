@@ -1,8 +1,14 @@
 # -*- coding: utf-8 -*-
 """Tests de la résolution des chemins (règles OMSI + recherche intelligente)."""
 import os
+import sys
 
 from make_fixture import FIXTURE_ROOT
+
+# Sur Windows le système de fichiers ignore la casse : le fichier est
+# trouvé directement (comportement OMSI réel). Sous Linux, il ne l'est
+# que par la recherche par nom (« Trouvé (autre emplacement) »).
+CASE_SENSITIVE_FS = sys.platform != "win32"
 from app.models import AssetType
 from app.resolver import PathResolver
 
@@ -71,7 +77,10 @@ def test_case_insensitive_sco_lookup():
     """Arborescence écrite avec une casse différente : retrouvé quand même."""
     r = make_resolver()
     status, path = r.resolve("Trees\\tree_wrong_case.sco", AssetType.OBJET, r.map_dir)
-    assert status == "elsewhere"
+    if CASE_SENSITIVE_FS:
+        assert status == "elsewhere"
+    else:
+        assert status == "found"
 
 
 def test_unverifiable_without_omsi_root():

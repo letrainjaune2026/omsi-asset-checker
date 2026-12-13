@@ -1,8 +1,11 @@
 # -*- coding: utf-8 -*-
 """Tests de bout en bout de l'analyseur en cascade sur le jeu d'essai."""
 import os
+import sys
 
 from app.models import AssetStatus, AssetType
+
+CASE_SENSITIVE_FS = sys.platform != "win32"
 
 
 def _by_ref(result, value):
@@ -63,7 +66,11 @@ def test_wrong_folder_found_elsewhere(analysis_result):
 
 def test_case_different_object_found(analysis_result):
     a = _by_ref(analysis_result, "Trees\\tree_wrong_case.sco")
-    assert a is not None and a.status is AssetStatus.TROUVE_AILLEURS
+    assert a is not None
+    if CASE_SENSITIVE_FS:
+        assert a.status is AssetStatus.TROUVE_AILLEURS
+    else:
+        assert a.status is AssetStatus.TROUVE
 
 
 def test_chrono_typ_followed(analysis_result):

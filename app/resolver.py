@@ -115,6 +115,9 @@ class PathResolver:
         ref = raw_ref.strip().strip('"').replace("/", "\\")
         if not ref:
             return "missing", ""
+        # Chemin absolu valide : résolu directement (tuiles chrono découvertes)
+        if os.path.isfile(ref):
+            return "found", os.path.abspath(ref)
         candidates = self.candidates(ref, asset_type, base_dir)
         # Le premier candidat sert de « chemin attendu » affiché
         for cand in candidates:
