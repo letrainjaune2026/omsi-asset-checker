@@ -38,6 +38,17 @@ des assets nécessaires à la map, avec leur statut :
 - Interface **entièrement en français**, thème sombre, fenêtre
   redimensionnable, barre de progression, thread d'analyse séparé.
 
+## Télécharger l'exécutable (.exe)
+
+Le plus simple : le workflow GitHub Actions **build-exe** compile
+automatiquement l'exécutable Windows sur chaque push.
+
+- **Releases** : [github.com/letrainjaune2026/omsi-asset-checker/releases](https://github.com/letrainjaune2026/omsi-asset-checker/releases)
+  → télécharger `OMSI-Asset-Checker-win64.zip`, décompresser, lancer
+  `OMSI-Asset-Checker.exe`. Aucun Python à installer.
+- **Actions** : onglet *Actions* → run *build-exe* → *Artifacts* →
+  `OMSI-Asset-Checker-win64`.
+
 ## Installation (à partir des sources)
 
 Prérequis : [Python 3.10+](https://www.python.org/downloads/) avec

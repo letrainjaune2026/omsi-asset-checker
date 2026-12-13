@@ -53,3 +53,21 @@ def test_history_roundtrip(analysis_result, tmp_path, monkeypatch):
     h2 = History()
     assert h2.entries and h2.entries[0]["map_name"] == analysis_result.map_name
     assert h2.entries[0]["missing"] == analysis_result.stats.missing
+
+
+def test_export_txt_says_where_asset_should_be(analysis_result, tmp_path):
+    """L'export indique explicitement où doit se trouver chaque asset manquant."""
+    p = export_txt(analysis_result, str(tmp_path / "missing.txt"), only_missing=True)
+    content = open(p, encoding="utf-8-sig").read()
+    assert "[MANQUANT]" in content
+    assert "Doit être ici : Sceneryobjects" in content
+    assert "Référencé par :" in content
+
+
+def test_export_csv_expected_column_is_fix_location(analysis_result, tmp_path):
+    """Colonne « Chemin attendu » : emplacement où placer l'asset manquant."""
+    p = export_csv(analysis_result, str(tmp_path / "missing.csv"), only_missing=True)
+    with open(p, encoding="utf-8-sig", newline="") as fh:
+        rows = list(csv.reader(fh, delimiter=";"))
+    objects = [r for r in rows[1:] if r[1] == "Objet"]
+    assert objects and all(r[2].startswith("Sceneryobjects") for r in objects)

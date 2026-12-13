@@ -1,0 +1,64 @@
+# Compilation automatique de l'exécutable Windows d'OMSI Asset Checker.
+#
+# Le build tourne sur windows-latest : PyInstaller produit un .exe natif
+# Windows 10/11. À chaque build, l'archive est publiée :
+#   - en « artifact » du run Actions (téléchargeable pendant 90 jours) ;
+#   - en « Release » (onglet Releases) quand le build porte sur main
+#     ou sur un tag v*.
+name: build-exe
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows-exe:
+    runs-on: windows-latest
+    steps:
+      - name: Récupérer les sources
+        uses: actions/checkout@v4
+
+      - name: Installer Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Installer les dépendances
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: Lancer les tests
+        run: python -m pytest tests -q
+
+      - name: Compiler l'exécutable (PyInstaller)
+        run: pyinstaller --clean --noconfirm OMSI_Asset_Checker.spec
+
+      - name: Créer l'archive ZIP
+        shell: pwsh
+        run: Compress-Archive -Path dist/OMSI-Asset-Checker/* -DestinationPath OMSI-Asset-Checker-win64.zip
+
+      - name: Publier l'artifact du run
+        uses: actions/upload-artifact@v4
+        with:
+          name: OMSI-Asset-Checker-win64
+          path: OMSI-Asset-Checker-win64.zip
+          retention-days: 90
+
+      - name: Publier la Release (main et tags uniquement)
+        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v1.0.0 OMSI-Asset-Checker-win64.zip `
+            --title "OMSI Asset Checker v1.0.0" `
+            --notes "Première version — exécutable Windows 10/11 autonome (aucun Python requis). Décompresser le ZIP puis lancer OMSI-Asset-Checker.exe." `
+            --latest `
+          || gh release upload v1.0.0 OMSI-Asset-Checker-win64.zip --clobber

@@ -44,7 +44,19 @@ def export_txt(result: AnalysisResult, path: str, only_missing: bool = False) ->
         "=" * 80, "",
     ]
     for row in _rows(result, only_missing):
-        lines.append(f"{row[0]}  [{row[1]}]  ->  {row[2]}  ({row[3]})")
+        if row[3].startswith("Manquant"):
+            lines.append(f"[MANQUANT] {row[0]}  [{row[1]}]")
+            lines.append(f"    Doit être ici : {row[2]}")
+            lines.append(f"    Référencé par : {row[6]}")
+        elif row[3].startswith("Non vérifiable"):
+            lines.append(f"[NON VÉRIFIABLE] {row[0]}  [{row[1]}]")
+            lines.append(f"    Doit être ici (à vérifier) : {row[2]}")
+        elif row[4]:
+            lines.append(f"[{row[3].upper()}] {row[0]}  [{row[1]}]")
+            lines.append(f"    Doit être ici : {row[2]}")
+            lines.append(f"    Trouvé ici    : {row[4]}")
+        else:
+            lines.append(f"{row[0]}  [{row[1]}]  ->  {row[2]}  ({row[3]})")
     with open(path, "w", encoding="utf-8-sig", newline="\r\n") as fh:
         fh.write("\n".join(lines))
     return path
